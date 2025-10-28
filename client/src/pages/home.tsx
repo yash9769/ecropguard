@@ -121,38 +121,56 @@ export default function Home() {
 
       <main className="flex-1">
         {currentView === "hero" && (
-          <>
+          <div className="slide-in-up">
             <HeroSection onDetectClick={handleDetectClick} />
             <FeaturesSection />
-            <div id="expert" className="py-12 md:py-20">
+            <div id="expert" className="py-12 md:py-20 gradient-bg">
               <div className="container mx-auto px-6">
                 <ExpertConnect />
               </div>
             </div>
-          </>
+          </div>
         )}
 
         {currentView === "upload" && (
           <div className="container mx-auto px-6 py-12 md:py-20">
             <div className="max-w-4xl mx-auto space-y-8">
+              <div className="text-center space-y-4 slide-in-down">
+                <div className="w-16 h-16 rounded-2xl bg-gradient-primary flex items-center justify-center mx-auto shadow-soft float">
+                  <Loader2 className="w-8 h-8 text-primary-foreground" />
+                </div>
+                <h2 className="text-3xl md:text-4xl font-bold text-gradient">
+                  Upload & Analyze
+                </h2>
+                <p className="text-lg text-muted-foreground">
+                  Let's diagnose your crop disease with AI-powered technology
+                </p>
+              </div>
+              
               <UploadZone onImageSelect={handleImageSelect} />
 
               {selectedFile && uploadedImageUrl && (
-                <div className="text-center">
+                <div className="text-center slide-in-up" style={{ animationDelay: '0.3s' }}>
                   <Button
                     size="lg"
-                    className="h-16 px-12 text-xl font-semibold"
+                    className="h-16 px-12 text-xl font-semibold relative overflow-hidden border-animated button-lift group bg-gradient-primary hover:shadow-strong transition-all duration-300"
                     onClick={handleAnalyze}
                     disabled={isAnalyzing}
                     data-testid="button-analyze-leaf"
                   >
+                    <div className="absolute inset-0 bg-white/20 scale-0 group-hover:scale-100 transition-transform duration-300 rounded-inherit" />
                     {isAnalyzing ? (
-                      <>
-                        <Loader2 className="mr-3 h-6 w-6 animate-spin" />
-                        Analyzing...
-                      </>
+                      <div className="relative z-10 flex items-center gap-3">
+                        <div className="spinner">
+                          <Loader2 className="h-6 w-6" />
+                        </div>
+                        <span>Analyzing...</span>
+                      </div>
                     ) : (
-                      "Analyze Leaf"
+                      <div className="relative z-10 flex items-center gap-3">
+                        <span>Analyze Leaf</span>
+                        <div className="w-2 h-2 bg-white rounded-full animate-ping"></div>
+                      </div>
                     )}
                   </Button>
                 </div>
@@ -164,22 +182,43 @@ export default function Home() {
         {currentView === "result" && detection && uploadedImageUrl && (
           <div className="container mx-auto px-6 py-12 md:py-20">
             <div className="max-w-6xl mx-auto space-y-8">
+              {/* Results header */}
+              <div className="text-center space-y-4 slide-in-down">
+                <div className="flex items-center justify-center gap-3 mb-4">
+                  <div className="w-12 h-12 rounded-full bg-gradient-primary flex items-center justify-center float">
+                    <span className="text-2xl">🔬</span>
+                  </div>
+                  <h2 className="text-3xl md:text-4xl font-bold text-gradient">
+                    Disease Analysis Results
+                  </h2>
+                </div>
+                <p className="text-lg text-muted-foreground">
+                  AI-powered diagnosis with treatment recommendations
+                </p>
+              </div>
+
               <DiseaseResult
                 detection={detection}
                 uploadedImage={uploadedImageUrl}
                 onFeedback={handleFeedback}
               />
-              <RemedyGuide detection={detection} />
+              
+              <div className="slide-in-up" style={{ animationDelay: '0.2s' }}>
+                <RemedyGuide detection={detection} />
+              </div>
 
-              <div className="flex justify-center gap-4">
+              <div className="flex justify-center gap-4 slide-in-up" style={{ animationDelay: '0.4s' }}>
                 <Button
                   size="lg"
                   variant="outline"
-                  className="h-14 px-8 text-lg"
+                  className="h-14 px-8 text-lg border-2 hover:border-primary hover:bg-primary/5 transition-all duration-300 interactive button-lift"
                   onClick={handleNewDetection}
                   data-testid="button-new-detection"
                 >
-                  Detect Another Disease
+                  <div className="flex items-center gap-3">
+                    <span>Detect Another Disease</span>
+                    <div className="w-2 h-2 bg-primary rounded-full animate-pulse"></div>
+                  </div>
                 </Button>
               </div>
             </div>
