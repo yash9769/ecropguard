@@ -11,13 +11,17 @@ import { Footer } from "@/components/footer";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
+import { useLanguage } from "@/components/language-provider";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function Home() {
   const { toast } = useToast();
+  const { language } = useLanguage();
   const [currentView, setCurrentView] = useState<"hero" | "upload" | "result">("hero");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [uploadedImageUrl, setUploadedImageUrl] = useState<string | null>(null);
   const [detection, setDetection] = useState<DiseaseDetection | null>(null);
+  const [detectionId, setDetectionId] = useState<string | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
 
   const handleDetectClick = () => {
@@ -33,63 +37,74 @@ export default function Home() {
     reader.readAsDataURL(file);
   };
 
-  const handleAnalyze = () => {
+  const handleAnalyze = async () => {
     if (!selectedFile || !uploadedImageUrl) return;
 
     setIsAnalyzing(true);
-    setTimeout(() => {
-      const mockDetection: DiseaseDetection = {
-        diseaseName: "Fusarium Wilt (Blackgram)",
-        confidence: 87,
-        severity: "moderate",
-        diseaseImage: "https://placehold.co/400x300/dc2626/white?text=Infected+Leaf",
-        healthyImage: "https://placehold.co/400x300/22c55e/white?text=Healthy+Leaf",
-        symptoms: [
-          "Yellowing of lower leaves",
-          "Wilting of entire plant",
-          "Brown discoloration of stem",
-          "Stunted growth",
-        ],
-        prevention: [
-          "Use disease-free seeds from certified sources",
-          "Practice crop rotation with non-host crops for 2-3 years",
-          "Ensure proper field drainage to avoid waterlogging",
-          "Apply organic matter to improve soil health",
-          "Use resistant varieties if available",
-        ],
-        treatment: {
-          chemical: [
-            "Apply Carbendazim 50% WP @ 1g/liter as soil drench around the root zone",
-            "Use Mancozeb 75% WP @ 2.5g/liter as foliar spray every 10 days",
-            "Spray Copper oxychloride 50% WP @ 3g/liter for 3-4 applications",
-          ],
-          organic: [
-            "Apply Neem cake @ 200kg/acre to soil before sowing",
-            "Use Trichoderma viride @ 4g/kg seeds for seed treatment",
-            "Spray Neem oil 0.3% @ 5ml/liter as foliar application",
-            "Apply vermicompost enriched with beneficial microbes",
-          ],
-          cultural: [
-            "Remove and destroy infected plants immediately to prevent spread",
-            "Deep plow the field in summer to expose soil pathogens to sunlight",
-            "Avoid waterlogging and maintain proper drainage systems",
-            "Adopt balanced fertilization - avoid excessive nitrogen",
-          ],
-        },
-      };
+    
+    try {
+      const formData = new FormData();
+      formData.append("image", selectedFile);
+      formData.append("language", language);
 
-      setDetection(mockDetection);
+      const response = await fetch("/api/detect-disease", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to analyze image");
+      }
+
+      const data = await response.json();
+      
+      setDetectionId(data.detectionId);
+      
+      if (data.diseaseInfo) {
+        const detectionData: DiseaseDetection = {
+          diseaseName: data.diseaseName,
+          confidence: data.confidence,
+          severity: data.severity,
+          diseaseImage: data.diseaseInfo.images.infected,
+          healthyImage: data.diseaseInfo.images.healthy,
+          symptoms: data.diseaseInfo.symptoms,
+          prevention: data.diseaseInfo.prevention,
+          treatment: data.diseaseInfo.treatment,
+        };
+        setDetection(detectionData);
+        setCurrentView("result");
+      } else {
+        toast({
+          title: "Disease Not Found",
+          description: `Detected: ${data.diseaseName} - This disease is not in our database yet.`,
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error("Error analyzing image:", error);
+      toast({
+        title: "Analysis Failed",
+        description: "Failed to analyze the image. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
       setIsAnalyzing(false);
-      setCurrentView("result");
-    }, 2000);
+    }
   };
 
-  const handleFeedback = (feedback: "correct" | "unsure" | "incorrect") => {
-    console.log("Feedback received:", feedback);
-    toast({
-      title: "Thank you for your feedback!",
-      description: "Your input helps us improve disease detection accuracy.",
-    });
+  const handleFeedback = async (feedback: "correct" | "unsure" | "incorrect") => {
+    if (!detectionId) return;
+
+    try {
+      await apiRequest("POST", `/api/feedback/${detectionId}`, { feedback });
+
+      toast({
+        title: "Thank you for your feedback!",
+        description: "Your input helps us improve disease detection accuracy.",
+      });
+    } catch (error) {
+      console.error("Error submitting feedback:", error);
+    }
   };
 
   const handleNewDetection = () => {
@@ -97,6 +112,7 @@ export default function Home() {
     setSelectedFile(null);
     setUploadedImageUrl(null);
     setDetection(null);
+    setDetectionId(null);
   };
 
   return (

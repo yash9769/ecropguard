@@ -17,13 +17,11 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur">
       <div className="container mx-auto px-6 h-16 md:h-20 flex items-center justify-between gap-4">
-        <Link href="/">
-          <a className="flex items-center gap-3 hover-elevate active-elevate-2 px-3 py-2 rounded-md" data-testid="link-home">
-            <div className="w-10 h-10 md:w-12 md:h-12 rounded-md bg-primary flex items-center justify-center text-primary-foreground font-bold text-xl">
-              E
-            </div>
-            <span className="text-xl md:text-2xl font-bold">{t("app.title")}</span>
-          </a>
+        <Link href="/" className="flex items-center gap-3 hover-elevate active-elevate-2 px-3 py-2 rounded-md" data-testid="link-home">
+          <div className="w-10 h-10 md:w-12 md:h-12 rounded-md bg-primary flex items-center justify-center text-primary-foreground font-bold text-xl">
+            E
+          </div>
+          <span className="text-xl md:text-2xl font-bold">{t("app.title")}</span>
         </Link>
 
         <div className="flex items-center gap-2 md:gap-4">

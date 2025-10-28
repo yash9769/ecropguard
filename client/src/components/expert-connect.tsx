@@ -7,10 +7,12 @@ import { useLanguage } from "@/components/language-provider";
 import { UserCircle, Phone, MapPin, Sprout, FileText, Send } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 
 export function ExpertConnect() {
   const { t } = useLanguage();
   const { toast } = useToast();
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
@@ -19,14 +21,29 @@ export function ExpertConnect() {
     issue: "",
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Expert connect form submitted:", formData);
-    toast({
-      title: "Request Submitted",
-      description: "An expert will contact you within 24 hours.",
-    });
-    setFormData({ name: "", phone: "", location: "", crop: "", issue: "" });
+    setIsSubmitting(true);
+
+    try {
+      await apiRequest("POST", "/api/expert-connect", formData);
+
+      toast({
+        title: "Request Submitted",
+        description: "An expert will contact you within 24 hours.",
+      });
+      
+      setFormData({ name: "", phone: "", location: "", crop: "", issue: "" });
+    } catch (error) {
+      console.error("Error submitting expert query:", error);
+      toast({
+        title: "Submission Failed",
+        description: "Failed to submit your request. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -118,10 +135,11 @@ export function ExpertConnect() {
           type="submit"
           size="lg"
           className="w-full h-16 text-xl font-semibold"
+          disabled={isSubmitting}
           data-testid="button-submit-expert"
         >
           <Send className="mr-3 h-6 w-6" />
-          {t("expert.submit")}
+          {isSubmitting ? "Submitting..." : t("expert.submit")}
         </Button>
       </form>
     </Card>

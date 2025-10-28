@@ -11,12 +11,17 @@ interface Message {
 }
 
 export function Chatbot() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
+  const [sessionId] = useState(() => `session-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`);
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "assistant",
-      content: "Hello! I'm your AI farming assistant. Ask me anything about crop diseases, treatments, or farming practices.",
+      content: language === "hi" 
+        ? "नमस्ते! मैं आपका AI कृषि सहायक हूं। फसल रोगों, उपचारों या खेती के तरीकों के बारे में कुछ भी पूछें।"
+        : language === "mr"
+        ? "नमस्कार! मी तुमचा AI शेती सहाय्यक आहे. पीक रोग, उपचार किंवा शेती पद्धतींबद्दल काहीही विचारा."
+        : "Hello! I'm your AI farming assistant. Ask me anything about crop diseases, treatments, or farming practices.",
     },
   ]);
   const [input, setInput] = useState("");
@@ -39,14 +44,41 @@ export function Chatbot() {
     setInput("");
     setIsLoading(true);
 
-    setTimeout(() => {
+    try {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: input,
+          sessionId,
+          language,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to get response");
+      }
+
+      const data = await response.json();
       const assistantMessage: Message = {
         role: "assistant",
-        content: "This is a demo response. In production, this will connect to Gemini AI for real-time responses about crop diseases and treatments.",
+        content: data.response,
       };
       setMessages((prev) => [...prev, assistantMessage]);
+    } catch (error) {
+      console.error("Error chatting:", error);
+      const errorMessage: Message = {
+        role: "assistant",
+        content: language === "hi"
+          ? "क्षमा करें, मैं आपके अनुरोध को संसाधित नहीं कर सका। कृपया पुन: प्रयास करें।"
+          : language === "mr"
+          ? "माफ करा, मी तुमची विनंती पूर्ण करू शकलो नाही. कृपया पुन्हा प्रयत्न करा."
+          : "I'm sorry, I couldn't process your request. Please try again.",
+      };
+      setMessages((prev) => [...prev, errorMessage]);
+    } finally {
       setIsLoading(false);
-    }, 1000);
+    }
   };
 
   return (
