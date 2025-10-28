@@ -1,0 +1,135 @@
+🎯 Product Requirements Document (PRD)
+
+Project Title:
+
+EcropGuard: Multilingual Crop Disease Detection System
+
+Tagline:
+
+“Detect, Learn, and Protect — Smarter Farming for Every Farmer.”
+
+🧩 1. Overview
+
+EcropGuard is a web-based intelligent platform that helps farmers of blackgram and chickpea crops detect leaf diseases using image analysis powered by AI. It provides real-time diagnosis, multilingual accessibility, expert support, and actionable remedies to reduce crop loss.
+
+🎯 2. Goals & Objectives
+
+Enable farmers to detect crop diseases instantly through leaf image uploads.
+
+Offer localized language support and easy one-click UI for accessibility.
+
+Provide accurate, AI-based detection with remedies and prevention tips.
+
+Foster community and expert collaboration to verify and enhance results.
+
+👥 3. Target Users
+
+Small and medium-scale farmers (main focus).
+
+Agricultural officers, researchers, and NGOs working with rural communities.
+
+Agri students and educators seeking a practical learning platform.
+
+🧠 4. Core Features
+4.1 Leaf Disease Detection
+
+Upload or capture a photo of a leaf (supports mobile camera/webcam).
+
+The system predicts disease using the trained ML model (CNN or EfficientNet).
+
+Displays disease name, confidence score, and disease severity.
+
+Shows healthy vs. infected leaf comparison for visual clarity.
+
+4.2 Disease Information Pop-ups
+
+When hovering or tapping on a disease name, a pop-up displays:
+
+Disease image
+
+Short description
+
+Symptoms
+
+Prevention & treatment options
+
+4.3 Multilingual Dashboard
+
+Supports English, Hindi, Marathi.
+
+Interface text, buttons, and disease info localized.
+
+Voice-over feature reads out text for users with low literacy.
+
+Language preference stored in profile settings.
+
+🌾 5. Farmer-Focused Features
+5.1 Offline Mode (PWA Support)
+
+App works even without stable internet (cache recent pages).
+
+Previously detected diseases and guides available offline.
+
+5.2 Remedy & Prevention Section
+
+Shows tailored control measures: chemical, organic, and cultural practices.
+
+Simple, step-by-step visual guide with icons for illiterate farmers.
+
+Option to download printable guides in the selected language.
+
+5.3 Multilingual Chatbot Assistant 🤖
+
+Smart chatbot answers queries like:
+“How to treat Fusarium Wilt in blackgram?” or “Why are my leaves yellow?”
+
+Available in multiple languages (text + voice).
+
+Provides suggestions and links to relevant disease pages.
+
+5.4 Expert Connect
+
+Farmers can contact agricultural experts via form or integrated chat.
+
+Experts can verify disease detection results and suggest further remedies.
+
+5.5 Feedback System
+
+Farmers can rate accuracy of disease detection (Correct / Incorrect / Unsure).
+
+Feedback stored to improve model retraining and system reliability.
+
+💡 6. User Experience (UX) Enhancements
+6.1 Simple One-Click UI
+
+Large, high-contrast icons for easy navigation.
+
+Minimal text, intuitive layout.
+
+“Detect Disease” button prominently on homepage.
+
+6.2 Hover/Touch Animations
+
+Disease names glow and show subtle animations on hover.
+
+Animated transitions between screens (e.g., loading → detection result).
+
+Interactive leaf illustration on home page that reacts to mouse movement or tap.
+
+6.3 Dark & Light Mode
+
+Auto theme detection based on device setting.
+
+Light mode optimized for field visibility, dark mode for night usage.
+
+📊 7. Technical Specifications
+
+Chatbot	gemiini 
+Offline Mode	PWA manifest + Service Workers
+🔐 8. Security & Privacy
+
+Farmer uploads stored securely with consent for model improvement.
+
+No personal data shared publicly.
+
+HTTPS enabled for all communications.  all the data should be of maharashtra 
