@@ -15,7 +15,7 @@ export function HeroSection({ onDetectClick }: { onDetectClick: () => void }) {
       />
       
       {/* Enhanced gradient overlay */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-black/80" />
+      <div className="absolute inset-0 bg-black/80" />
       
       {/* Floating decorative elements */}
       <div className="absolute top-20 left-10 opacity-20">
@@ -45,7 +45,7 @@ export function HeroSection({ onDetectClick }: { onDetectClick: () => void }) {
             <Button
               size="lg"
               onClick={onDetectClick}
-              className="h-16 px-12 text-xl font-semibold relative overflow-hidden border-animated button-lift group bg-gradient-primary hover:shadow-strong transition-all duration-300"
+              className="h-16 px-12 text-xl font-semibold text-white relative overflow-hidden border-animated button-lift group bg-green-600 hover:bg-green-700 hover:shadow-strong transition-all duration-300"
               data-testid="button-detect-disease"
             >
               <div className="absolute inset-0 bg-white/20 scale-0 group-hover:scale-100 transition-transform duration-300 rounded-inherit" />
